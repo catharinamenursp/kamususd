@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamus USD - Leksikografi</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Set default font to Inter for clean readability -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7; /* Soft off-white background */
+        }
+        /* Custom scrollbar style for A-Z nav (kept for consistency but overflow removed) */
+        #az-nav::-webkit-scrollbar {
+            height: 0; /* Remove scrollbar visual */
+        }
+
+        /* Custom gradient for header: professional maroon blend */
+        .maroon-gradient {
+            background: linear-gradient(90deg, #671729 0%, #993a4b 100%);
+        }
+
+        /* Soft gradient for A-Z navigation bar */
+        .soft-maroon-gradient {
+            background: linear-gradient(90deg, #f5e0e3 0%, #f7f3f4 100%); /* Very light, soft pink/maroon to soft white */
+        }
+
+        /* Key term styling */
+        .key-term {
+            color: #671729; /* Dark maroon color */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Sticky Header & Search Bar -->
+    <header class="sticky top-0 z-50 shadow-lg bg-white">
+        <!-- Main Title Section -->
+        <div class="maroon-gradient p-4 text-white">
+            <h1 class="text-3xl font-extrabold text-center tracking-wider">Kamus USD</h1>
+        </div>
+
+        <!-- A-Z Navigation (Forced Single Line, Centered, and Highly Compact) -->
+        <nav id="az-nav" class="flex justify-center whitespace-nowrap border-b border-gray-200 soft-maroon-gradient p-0.5">
+            <!-- Rendered by JavaScript -->
+        </nav>
+
+        <!-- Dominant Search Bar -->
+        <div class="p-4 bg-white border-b border-gray-200">
+            <input 
+                type="text" 
+                id="search-input" 
+                placeholder="Cari istilah di Kamus USD..."
+                class="w-full px-5 py-3 border border-gray-300 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-[#671729] focus:border-[#671729] text-gray-800 transition duration-150"
+            >
+        </div>
+    </header>
+
+    <!-- Dictionary Entries Section -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-4xl">
+        <section id="dictionary-list" class="space-y-6">
+            <!-- Entries will be dynamically rendered here -->
+        </section>
+        
+        <!-- Loading/Empty State Message -->
+        <div id="status-message" class="text-center py-20 text-gray-500 hidden">
+            Tidak ada istilah yang cocok dengan pencarian Anda.
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto bg-gray-200 p-4 text-center text-sm text-gray-600">
+        <p>Digunakan untuk perkuliahan Leksikografi dan Penyusunan Kamus di USD</p>
+    </footer>
+
+    <script>
+        // Data Kamus
+        const dictionaryData = [
+            { term: "Abdimas Altruis", definition: "Nama jurnal pengabdian kepada masyarakat milik Lembaga Penelitian dan Pengabdian kepada Masyarakat (LPPM) Universitas Sanata Dharma yang terbit setiap bulan April dan Oktober sejak tahun 2018.", updated: "11/11/2025" },
+            { term: "Ad Maiorem Dei Gloriam", definition: "Motto dari Serikat Yesus dan telah digunakan sebagai seruan umat Katolik sepanjang sejarah, diinspirasi oleh Santo Ignatius Loyola, pendiri Tarekat Ordo Serikat Yesus dalam Agama Katolik yang berarti setiap sikap, keputusan, dan perbuatan yang dilakukan hendaknya selaras dengan nilai-nilai luhur mulia. Nilai-nilai tersebut ada di dalam hakekat Allah yang menciptakan dan memelihara perkembangan manusia.", updated: "11/11/2025" },
+            { term: "Aikidio", definition: "Unit kegiatan mahasiswa yang bergerak di bidang olahraga, khususnya bela diri. Akun Instagram resmi Aikido adalah @aikidosadhar. UKM ini berlokasi di Gedung Sastra Lt.4 Kampus I.", updated: "11/11/2025" },
+            { term: "AKSARA", definition: "Kependekan dari Aksi Sastra Bersuara. AKSARA adalah kegiatan yang berfokus pada sastra dan seni, memberikan ruang bagi mahasiswa untuk mengekspresikan diri melalui karya sastra dan pertunjukan. Akun instagram resmi Aksara adalah @aksarausd.", updated: "11/11/2025" },
+            { term: "Aksi", definition: "Acara yang diselenggarakan oleh Fakultas atau Program Studi Psikologi untuk mempererat kekeluargaan antar mahasiswa Psikologi. Biasanya diadakan pada akhir bulan Agustus. Akun instagram resmi Aksi adalah @aksi2024_.", updated: "11/11/2025" },
+            { term: "Akuntansi", definition: "Program studi yang mempelajari segala hal terkait keuangan, termasuk dasar-dasar membuat laporan keuangan, mempelajari perpajakan, audit, dan pelaporan keuangan. Gelar yang diperoleh dari lulusan program studi ini adalah Sarjana Akuntansi (S.Ak.). Prodi Akuntansi USD terletak di Kampus I.", updated: "11/11/2025" },
+            { term: "Angkringan Kang Gino", definition: "Angkringan yang berada tepat di depan kampus III Sanata Dharma. Angkringan ini sering menjadi tempat nongkrong atau makan bagi mahasiswa kampus III.", updated: "11/11/2025" },
+            { term: "APL", definition: "Kependekan dari Asisten Pembimbing Lapangan. APL merupakan individu yang bertanggung jawab membantu dosen dalam pelaksanaan praktikum di laboratorium.", updated: "11/11/2025" },
+            { term: "Apotek Sanata Dharma", definition: "Apotek Sanata Dharma, bernama Apotek Realino, merupakan bagian dari Universitas Sanata Dharma di Yogyakarta dan dikelola bersama Yayasan Realino. Apotek ini berfungsi sebagai fasilitas pendidikan untuk mahasiswa Farmasi dan Profesi Apoteker di universitas tersebut. Selain memberikan pelayanan kesehatan kepada masyarakat sekitar, apotek ini juga menjadi tempat praktek kerja mahasiswa dan sarana pembelajaran kontekstual. Apotek ini juga memiliki poliklinik yang memberikan pelayanan dan pengobatan gratis bagi mahasiswa aktif Sanata Dharma. Apotek Sanata Dharma berlokasi di Kampus III Paingan, tepatnya di sebelah ATM Mandiri dan ruang himpunan mahasiswa.", updated: "11/11/2025" },
+            { term: "APTIK", definition: "Kepanjangan dari Asosiasi Perguruan Tinggi Katolik merupakan program pertukaran pelajar seluruh universitas Katolik di Indonesia yang akan diwakili 6-10 mahasiswa terpilih dengan beasiswa penuh selama 3 hari. Kegiatan ini dilakukan sekali dalam setahun di Universitas penyelenggara.", updated: "11/11/2025" },
+            { term: "Asdos", definition: "Kependekan dari Asisten Dosen. Asdos merupakan mahasiswa yang membantu dosen dalam pelaksanaan kegiatan akademik.", updated: "11/11/2025" },
+            { term: "BAA", definition: "Kependekan dari Biro Administrasi Akademik. BAA merupakan unit yang mengelola administrasi akademik mahasiswa seperti KRS, KHS, transkrip nilai, dan ijazah. BAA berlokasi di Kampus I Mrican.", updated: "11/11/2025" },
+            { term: "Bandar Maulana", definition: "Nama jurnal sejarah kebudayaan milik Program Studi Sejarah Universitas Sanata Dharma. Jurnal ini terbit setiap bulan Maret dan Oktober sejak tahun 1994 untuk menyebarluaskan perkembangan sejarah di Indonesia.", updated: "11/11/2025" },
+            { term: "BAPSI", definition: "Kependekan dari Biro Administrasi Perencanaan dan Sistem Informasi. BAPSI mempunyai tugas melaksanakan pengembangan sistem informasi serta pelayanan data informasi. Dengan alamat website https://web.usd.ac.id/biro/bapsi/.", updated: "11/11/2025" },
+            { term: "BAU", definition: "Kependekan dari Biro Administrasi Umum. BAU merupakan unit yang bertanggung jawab atas pengelolaan sarana, prasarana, serta kebutuhan operasional universitas.", updated: "11/11/2025" },
+            { term: "Beasiswa APTIK Mentawai", definition: "Beasiswa ini diperuntukkan bagi putra-putri daerah Kabupaten Kepulauan Mentawai sebagai bentuk kepedulian perguruan tinggi Katolik di Indonesia dalam pengembangan daerah dan gereja di wilayah tersebut.", updated: "11/11/2025" },
+            { term: "Beasiswa Beswan Djarum", definition: "Beasiswa ini diberikan sebagai bentuk penghargaan terhadap prestasi mahasiswa semester 4 dari perguruan tinggi di seluruh Indonesia.", updated: "11/11/2025" },
+            { term: "Beasiswa Cerdas Humanis", definition: "Beasiswa Cerdas Humanis diberikan sebagai bantuan biaya kuliah selama empat tahun kepada mahasiswa berprestasi di Universitas Sanata Dharma.", updated: "11/11/2025" },
+            { term: "Campus Ministry (CM)", definition: "Unit pelayanan pastoral dan pengembangan kerohanian kampus yang menjadi bagian dari identitas Universitas Jesuit. CM mendukung pembinaan spiritualitas berbasis nilai-nilai Ignatian dan tradisi Gereja Katolik melalui pengembangan kehidupan doa, refleksi, solidaritas, serta pemberdayaan komunitas dengan semangat menghargai keberagaman dan kepedulian sosial. Selain itu, CM menyelenggarakan berbagai kegiatan seperti misa komunitas, dialog lintas agama, dan program formasi spiritualitas bagi civitas akademika Universitas Sanata Dharma (USD). CM juga berperan dalam menjaga integritas kampus sebagai ruang dialog iman dan spiritualitas, sejalan dengan visi USD sebagai universitas berlandaskan nilai-nilai Jesuit dan humanis. Akun instagram resmi Campus Ministry adalah @campusministryusd.", updated: "11/11/2025" },
+            { term: "Campus Store USD", definition: "Toko yang berada di lantai satu Perpustakaan Mrican sebelah barat. Campus Store menjual berbagai jenis souvenir dan buku yang diterbitkan langsung oleh Pusat Penerbitan Buku USD.", updated: "11/11/2025" },
+            { term: "Dekan", definition: "Pemimpin tertinggi di sebuah fakultas di perguruan tinggi.", updated: "11/11/2025" },
+            { term: "Dialogal", definition: "Kegiatan komunikasi dua arah antara mahasiswa dan dosen di lingkungan Universitas Sanata Dharma yang bertujuan untuk menyampaikan masukan, harapan, dan evaluasi terkait proses pembelajaran, administrasi akademik, serta fasilitas kampus. Dialogal dilakukan secara terbuka untuk meningkatkan kualitas pendidikan, pelayanan, dan pengalaman mahasiswa.", updated: "11/11/2025" },
+            { term: "Dialog Orang Tua", definition: "Acara yang melibatkan orang tua mahasiswa dalam diskusi dengan pihak universitas, bertujuan untuk mempererat hubungan dan memberikan informasi tentang perkembangan akademik mahasiswa.", updated: "11/11/2025" },
+            { term: "E-learning belajar/LMS USD", definition: "Media belajar yang digunakan untuk proses belajar mengajar dengan metode dalam jaringan. Dengan alamat website https://belajar.usd.ac.id", updated: "11/11/2025" },
+            { term: "E-learning USD", definition: "Platform pembelajaran daring resmi Universitas Sanata Dharma yang digunakan dosen dan mahasiswa dalam kegiatan belajar mengajar.", updated: "11/11/2025" },
+            { term: "Formasi Cerdas Humanis 1", definition: "Program pengembangan kepribadian integral di Universitas Sanata Dharma (USD) yang bertujuan agar mahasiswa dapat mengenal diri, bertumbuh, dan berkembang dalam aspek akademik maupun non-akademik.", updated: "11/11/2025" },
+            { term: "Formasi Cerdas Humanis 2", definition: "Program Universitas Sanata Dharma (USD) yang berfokus pada pengembangan potensi dirinya, seperti bakat, minat, dan kemampuan yang mendukung pertumbuhan pribadi yang mandiri.", updated: "11/11/2025" },
+            { term: "Gedung Vokasi", definition: "Gedung yang digunakan untuk program pendidikan vokasi, menyediakan fasilitas pembelajaran praktis dan laboratorium untuk mendukung pengembangan keterampilan terapan mahasiswa.", updated: "11/11/2025" },
+            { term: "Grisadha", definition: "Kependekan dari Grup Tari Sanata Dharma. Grisadha merupakan unit kegiatan mahasiswa yang bergerak di bidang budaya, khususnya seni tari. Akun Instagram resmi Grisadha adalah @grisadha. Tempat latihan Grisadha berada di Panggung Realino, Kampus II.", updated: "11/11/2025" },
+            { term: "Haksi", definition: "Kependekan dari Hari Akrab Sastra Indonesia. Haksi adalah kegiatan yang diselenggarakan oleh Program Studi Sastra Indonesia, bertujuan untuk mempererat hubungan antar 50 mahasiswa melalui berbagai kegiatan kreatif dan edukatif. Akun instagram resmi Haksi adalah @haksiofficial.usd.", updated: "11/11/2025" },
+            { term: "Halim", definition: "Kependekan dari Hari Ilmiah. Halim adalah acara yang berfokus pada kegiatan ilmiah, seperti seminar, presentasi penelitian, dan diskusi akademik, melibatkan mahasiswa dan dosen.", updated: "11/11/2025" },
+            { term: "IISMA", definition: "Kepanjangan dari Indonesian International Student Mobility Award. Program ini memberikan kesempatan kepada mahasiswa Sarjana semester 4–6 untuk mengikuti perkuliahan selama satu semester di universitas luar negeri.", updated: "11/11/2025" },
+            { term: "Ijazah S-1", definition: "Dokumen resmi yang diberikan kepada seseorang setelah menyelesaikan pendidikan S-1 di Universitas Sanata Dharma. Misalnya, Ijazah D-III, Ijazah S-1, Ijazah S-2, Ijazah S-3, dan Ijazah Profesi.", updated: "11/11/2025" },
+            { term: "Jaksa", definition: "Kependekan dari Jalinan Akrab Sastra. Jaksa adalah acara yang bertujuan untuk mempererat hubungan antar mahasiswa sastra, melalui kegiatan sosial dan budaya. Akun instagram resmi Jaksa adalah @jaksausd.", updated: "11/11/2025" },
+            { term: "Jesuit", definition: "Merujuk pada anggota Serikat Yesus (Society of Jesus), yaitu ordo religius Katolik yang mendirikan dan mengelola Universitas Sanata Dharma.", updated: "11/11/2025" },
+            { term: "Kandang T-Rex", definition: "Nama unik yang diberikan oleh mahasiswa untuk suatu area di kampus yang berbentuk dan berdekorasi layaknya sebuah kandang dinosaurus (sangat besar). Kandang T-rex merupakan sebuah lokasi tanaman obat yang dimiliki oleh Program Studi Biologi dan biasanya digunakan untuk pembelajaran maupun penelitian.", updated: "11/11/2025" },
+            { term: "Kantin Realino", definition: "Kantin ini menyediakan berbagai pilihan makanan dan minuman yang berada di Kampus II, tepatnya di sebelah utara Panggung Realino dan di sebelah barat Lapangan Realino. Tempat ini menjadi salah satu pilihan utama bagi mahasiswa yang mencari makan siang atau sekadar bersantai di antara jam kuliah.", updated: "11/11/2025" },
+            { term: "Lab. Micro Teaching", definition: "Laboratorium yang dirancang untuk simulasi pengajaran.", updated: "11/11/2025" },
+            { term: "Lab. Multimedia 1 & 2", definition: "Laboratorium yang dilengkapi dengan peralatan multimedia untuk mendukung pembelajaran interaktif dan praktikum. Lab MM 1 dan 2 terletak di lantai 2 gedung Sastra Kampus I.", updated: "11/11/2025" },
+            { term: "MagisFest", definition: "Festival yang berfokus pada seni, budaya, atau kegiatan spiritual, melibatkan mahasiswa dalam berbagai acara seperti pertunjukan, workshop, atau diskusi. Acara ini juga ajang untuk menjelaskan UKM yang ada di Universitas Sanata Dharma. Akun instagram resmi MagisFest adalah @magisfestusd.", updated: "11/11/2025" },
+            { term: "Mapasadha", definition: "Kependekan dari Mahasiswa Pencinta Alam Sanata Dharma. UKM termasuk ke dalam bidang olahraga dengan memberikan wadah kepada para ini mahasiswa yang berhubungan dengan kepecintaalaman. Basecamp Mapasadha terletak di Lt.2 samping kantin Realino, Gedung Pusat Kampus II. Akun Instagram resmi Mapasadha adalah @mapasadha_yogyakarta.", updated: "11/11/2025" },
+            { term: "P2TKP", definition: "Kependekan dari Pusat Pelayanan Tes dan Konsultasi Psikologi. P2TKP adalah layanan yang difasilitasi Fakultas Psikologi untuk mahasiswa/i yang membutuhkan konseling atau pengalaman dalam praktik di dunia psikologi. Akun instagram resmi P2TKP adalah @p2tkp.", updated: "11/11/2025" },
+            { term: "Panggung Realino", definition: "Sebuah panggung yang berlokasi di Kampus II tepatnya di sebelah selatan Kantin Realino dan di sebelah barat Lapangan Realino. Panggung Realino digunakan untuk pertunjukan seni, teater, atau acara budaya lainnya dan sering menjadi pusat kegiatan kreatif dan ekspresi seni mahasiswa di kampus.", updated: "11/11/2025" },
+            { term: "Ruang Koendjono", definition: "Ruang yang dinamai untuk menghormati tokoh penting ini digunakan untuk berbagai kegiatan akademik seperti pertemuan, seminar, atau kuliah. Ruang Koendjono berada di Lantai IV Gedung BAA, Kampus II.", updated: "11/11/2025" },
+            { term: "Sada Pardomuan", definition: "Komunitas orang Batak di Universitas Sanata Dharma yang menjadi wadah berkumpul bagi mahasiswa Batak. Kegiatan komunitas ini meliputi olahraga, seperti futsal dan badminton, serta seni dan budaya, seperti tor-tor, bernyanyi, dan bermusik. Akun Instagram resmi komunitas ini adalah @sada_pardomuan.", updated: "11/11/2025" },
+            { term: "Sadhar", definition: "Kependekan dari Sanata Dharma, digunakan sebagai julukan untuk menyebut Universitas Sanata Dharma secara singkat.", updated: "11/11/2025" },
+            { term: "Tajam", definition: "Kependekan dari Taman Jamur. Taman jamur ini terletak di bagian timur Kampus I. Tajam adalah area taman di kampus yang dikenal dengan bentuk atau dekorasi menyerupai jamur. Tempat ini biasanya digunakan sebagai area bersantai bagi mahasiswa, tempat berkumpul, atau lokasi belajar di luar ruangan.", updated: "11/11/2025" },
+            { term: "Taman Bringsu", definition: "Singkatan dari Beringin Soekarno. keberadaan pohon beringin di taman ini dianggap memiliki cerita sejarah yang simbolis. Taman ini berlokasi di area S-2 atau lebih tepatnya di belakang Kantin Realino Kampus II.", updated: "11/11/2025" },
+            { term: "UBSD", definition: "Kependekan dari Unit Bersama Sanata Dharma) terletak di Kampus I. Unit ini berfungsi sebagai pusat layanan bersama di Universitas Sanata Dharma, menyediakan berbagai layanan dan fasilitas bagi mahasiswa dan staf, termasuk kantin atau tempat makan.", updated: "11/11/2025" },
+            { term: "Visitor Center", definition: "Ruang informasi dan layanan yang disediakan bagi tamu universitas, berlokasi di area utama Kampus I Mrican.", updated: "11/11/2025" },
+        ];
+
+        const dictionaryList = document.getElementById('dictionary-list');
+        const searchInput = document.getElementById('search-input');
+        const azNav = document.getElementById('az-nav');
+        const statusMessage = document.getElementById('status-message');
+
+        // Sort data alphabetically by term (case-insensitive)
+        dictionaryData.sort((a, b) => a.term.localeCompare(b.term, 'id', { sensitivity: 'base' }));
+
+        /**
+         * Renders the dictionary list based on filtered data.
+         * @param {Array} data - The array of dictionary entries to render.
+         */
+        function renderDictionary(data) {
+            dictionaryList.innerHTML = '';
+            statusMessage.classList.add('hidden');
+
+            if (data.length === 0) {
+                statusMessage.classList.remove('hidden');
+                return;
+            }
+
+            let currentInitial = '';
+            data.forEach(entry => {
+                const initial = entry.term.toUpperCase().charAt(0);
+                
+                // Add separator for new initial letter
+                if (initial !== currentInitial) {
+                    currentInitial = initial;
+                    const separator = document.createElement('h2');
+                    separator.className = 'text-3xl font-bold pt-4 pb-2 mt-8 key-term border-b-4 border-[#993a4b] md:mt-0'; // Maroon border
+                    separator.textContent = initial;
+                    separator.id = `letter-${initial}`; // ID for A-Z navigation
+                    dictionaryList.appendChild(separator);
+                }
+
+                // Create the entry card
+                const entryElement = document.createElement('div');
+                entryElement.className = 'bg-white p-5 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 border-l-4 border-[#993a4b]';
+                
+                entryElement.innerHTML = `
+                    <h3 class="text-xl font-extrabold key-term mb-2">${entry.term}</h3>
+                    <p class="text-gray-700 leading-relaxed mb-3">${entry.definition}</p>
+                    <p class="text-xs text-gray-500 italic">Pembaruan: ${entry.updated}</p>
+                `;
+                dictionaryList.appendChild(entryElement);
+            });
+        }
+
+        /**
+         * Renders the A-Z navigation links.
+         */
+        function renderAZNavigation() {
+            const allLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+            const dataLetters = new Set(dictionaryData.map(d => d.term.toUpperCase().charAt(0)));
+
+            azNav.innerHTML = allLetters.map(letter => {
+                const isActive = dataLetters.has(letter);
+                return `
+                    <a 
+                        href="#letter-${letter}" 
+                        class="px-1 py-0.5 md:px-2 text-xs md:text-sm text-gray-800 font-semibold transition-colors duration-150 rounded-md
+                        ${isActive 
+                            ? 'hover:bg-[#671729]/10 hover:text-[#671729]' 
+                            : 'opacity-30 pointer-events-none'
+                        }"
+                        data-letter="${letter}"
+                        ${isActive ? '' : 'title="Tidak ada entri dimulai dengan huruf ini"'}
+                        onclick="scrollToLetter('${letter}', event)"
+                    >
+                        ${letter}
+                    </a>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Smoothly scrolls to the section corresponding to the clicked letter.
+         */
+        function scrollToLetter(letter, event) {
+            event.preventDefault();
+            const targetElement = document.getElementById(`letter-${letter}`);
+            if (targetElement) {
+                // Scroll to the element, adjusting for the sticky header height
+                const headerHeight = document.querySelector('header').offsetHeight;
+                const bodyRect = document.body.getBoundingClientRect().top;
+                const elementRect = targetElement.getBoundingClientRect().top;
+                const elementPosition = elementRect - bodyRect;
+                const offsetPosition = elementPosition - headerHeight - 10; // 10px extra margin
+
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: "smooth"
+                });
+            }
+        }
+
+        /**
+         * Filters the dictionary data based on the search query.
+         */
+        function handleSearch() {
+            const query = searchInput.value.toLowerCase().trim();
+
+            const filteredData = dictionaryData.filter(entry => 
+                entry.term.toLowerCase().includes(query) || 
+                entry.definition.toLowerCase().includes(query)
+            );
+
+            renderDictionary(filteredData);
+        }
+
+        // Initialize dictionary on load
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAZNavigation();
+            renderDictionary(dictionaryData);
+            searchInput.addEventListener('input', handleSearch);
+        });
+
+    </script>
+
+</body>
+</html>
